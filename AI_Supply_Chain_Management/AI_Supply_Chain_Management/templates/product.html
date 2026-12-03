@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ p.name }}</h1>
+<p>Stock: <b>{{ p.stock }}</b> · On order: {{ on_order }} · Supplier: {{ p.supplier }} ({{ p.lead_time_days }} days lead time)</p>
+
+<h2>Record a sale</h2>
+<form method="post" action="{{ url_for('record_sale', product_id=p.id) }}" class="row">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <input name="quantity" type="number" min="1" placeholder="Quantity sold" required>
+  <button>Record sale</button>
+</form>
+
+{% if forecast %}
+<h2>Demand forecast (next 14 days, starting today)</h2>
+<p><span class="key actual"></span> Actual sales (last 30 days)
+   <span class="key predicted"></span> Predicted demand</p>
+<svg viewBox="0 0 800 250" role="img" aria-label="Actual and predicted daily demand">
+  <line x1="40" y1="220" x2="780" y2="220" stroke="#999"/>
+  <line x1="40" y1="20" x2="40" y2="220" stroke="#999"/>
+  <text x="34" y="25" text-anchor="end">{{ chart.top }}</text>
+  <text x="34" y="224" text-anchor="end">0</text>
+  <text x="40" y="240">{{ chart.start }}</text>
+  <text x="780" y="240" text-anchor="end">{{ chart.end }}</text>
+  <polyline points="{{ chart.actual }}" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <polyline points="{{ chart.predicted }}" fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="6 4"/>
+</svg>
+<p>Model: Linear Regression · Mean absolute error on recent days: <b>{{ forecast.mae }}</b> units/day<br>
+   Safety stock: <b>{{ advice.safety_stock }}</b> · Reorder point: <b>{{ advice.reorder_point }}</b> ·
+   Suggested order: <b>{{ advice.order_quantity }}</b></p>
+<div class="scroll"><table>
+  <tr><th>Date</th><th>Predicted units</th></tr>
+  {% for d in forecast.dates %}<tr><td>{{ d.strftime('%a %d %b %Y') }}</td><td>{{ forecast["values"][loop.index0] }}</td></tr>{% endfor %}
+</table></div>
+{% else %}
+<p>The forecast needs at least 14 days of sales history.</p>
+{% endif %}
+{% endblock %}

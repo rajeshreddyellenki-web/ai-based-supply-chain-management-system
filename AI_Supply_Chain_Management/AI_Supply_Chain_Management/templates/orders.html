@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Purchase orders</h1>
+<form method="post" class="row">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <select name="product_id" required>
+    {% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+  </select>
+  <input name="quantity" type="number" min="1" placeholder="Quantity" required>
+  <button>Place order</button>
+</form>
+<div class="scroll"><table>
+  <tr><th>#</th><th>Product</th><th>Qty</th><th>Ordered</th><th>Expected</th><th>Status</th><th></th></tr>
+  {% for o in orders %}
+  <tr>
+    <td>{{ o.id }}</td><td>{{ o.product }}</td><td>{{ o.quantity }}</td>
+    <td>{{ o.order_date }}</td><td>{{ o.expected_date }}</td><td>{{ o.status }}</td>
+    <td>{% if o.status == 'Pending' %}
+      <form method="post" action="{{ url_for('receive_order', order_id=o.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token }}">
+        <button>Mark received</button>
+      </form>{% endif %}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7">No orders yet.</td></tr>
+  {% endfor %}
+</table></div>
+{% endblock %}

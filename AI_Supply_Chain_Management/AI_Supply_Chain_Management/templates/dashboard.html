@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="cards">
+  <div class="card"><span>Products</span><b>{{ stats.products }}</b></div>
+  <div class="card"><span>Stock value</span><b>₹{{ "{:,.0f}".format(stats.value) }}</b></div>
+  <div class="card"><span>Reorder alerts</span><b>{{ stats.alerts }}</b></div>
+  <div class="card"><span>Pending orders</span><b>{{ stats.pending }}</b></div>
+</div>
+<h2>AI reorder recommendations</h2>
+<div class="scroll"><table>
+  <tr><th>Product</th><th>Stock</th><th>On order</th><th>Reorder point</th><th>Status</th><th>Action</th></tr>
+  {% for i in items %}
+  <tr>
+    <td><a href="{{ url_for('product_detail', product_id=i.p.id) }}">{{ i.p.name }}</a></td>
+    <td>{{ i.p.stock }}</td>
+    <td>{{ i.on_order }}</td>
+    {% if i.advice %}
+      <td>{{ i.advice.reorder_point }}</td>
+      <td>{% if i.advice.reorder_needed %}<span class="low">Reorder</span>{% else %}<span class="ok">OK</span>{% endif %}</td>
+      <td>
+        {% if i.advice.order_quantity %}
+        <form method="post" action="{{ url_for('orders') }}">
+          <input type="hidden" name="csrf" value="{{ csrf_token }}">
+          <input type="hidden" name="product_id" value="{{ i.p.id }}">
+          <input type="hidden" name="quantity" value="{{ i.advice.order_quantity }}">
+          <button>Order {{ i.advice.order_quantity }}</button>
+        </form>
+        {% else %}-{% endif %}
+      </td>
+    {% else %}
+      <td>-</td><td>Not enough data</td><td>-</td>
+    {% endif %}
+  </tr>
+  {% endfor %}
+</table></div>
+{% endblock %}
